@@ -1,84 +1,66 @@
-document.getElementById('convert').addEventListener('click', function() {
-            const amount = parseFloat(document.getElementById('amount').value);
-            const currency = document.getElementById('currency').value;
+const selectCurrency = document.getElementById('currency');
+const btnConvert = document.getElementById('convert');
+let exchangeRates = {};
 
-            if (isNaN(amount) || amount <= 0) {
-                alert('Por favor, insira um valor válido em reais.');
-                return;
+// Recurso do JavaScript que traduz siglas de moedas para nomes em Português
+const currencyNames = new Intl.DisplayNames(['pt-BR'], { type: 'currency' });
+
+// Função para buscar as moedas atualizadas na internet assim que a página abre
+async function fetchCurrencies() {
+    try {
+        const response = await fetch('https://open.er-api.com/v6/latest/BRL');
+        const data = await response.json();
+        
+        exchangeRates = data.rates;
+        selectCurrency.innerHTML = '';
+
+        for (const currency in exchangeRates) {
+            if (currency !== 'BRL') {
+                const option = document.createElement('option');
+                option.value = currency;
+
+                // Tenta buscar o nome por extenso. Se der erro (moeda muito rara), usa a própria sigla
+                let fullName = currency;
+                try {
+                    fullName = currencyNames.of(currency);
+                } catch (e) {
+                    // Ignora o erro e mantém a sigla se o navegador não conhecer o nome da moeda
+                }
+
+                // Junta a SIGLA com o Nome por extenso (Ex: USD - Dólar americano)
+                option.text = `${currency} - ${fullName}`;
+                selectCurrency.appendChild(option);
             }
-let exchangeRate;
-switch (currency) {
-    case 'USD':
-        exchangeRate = 0.1926894; // Real para Dólar Americano
-        break;
-    case 'EUR':
-        exchangeRate = 0.1669; // Real para Euro
-        break;
-    case 'GBP':
-        exchangeRate = 0.14187; // Real para Libra Esterlina
-        break;
-    case 'JPY':
-        exchangeRate = 30.93146; // Real para Iene Japonês
-        break;
-    case 'CAD':
-        exchangeRate = 0.26478; // Real para Dólar Canadense
-        break;
-    case 'AUD':
-        exchangeRate = 0.28935; // Real para Dólar Australiano
-        break;
-    case 'CHF':
-        exchangeRate = 0.17412; // Real para Franco Suíço
-        break;
-    case 'CNY':
-        exchangeRate = 1.39724; // Real para Yuan Chinês
-        break;
-    case 'INR':
-        exchangeRate = 16.1264; // Real para Rúpia Indiana
-        break;
-    case 'AOA':
-        exchangeRate = 175.4021; // Real para Kwanza Angolano
-        break;
-    case 'BHD':
-        exchangeRate = 0.07263; // Real para Dinar Bareinita
-        break;
-    case 'YER':
-        exchangeRate = 48.2458; // Real para Rial Iemenita
-        break;
-    case 'VES':
-        exchangeRate = 109.6151; // Real para Bolívar Venezuelano
-        break;
-    case 'IRR':
-        exchangeRate = 8114.39; // Real para Rial Iraniano
-        break;
-    case 'IQD':
-        exchangeRate = 252.541; // Real para Dinar Iraquiano
-        break;
-    case 'LBP':
-        exchangeRate = 17260.14; // Real para Libra Libanesa
-        break;
-    case 'SYP':
-        exchangeRate = 2505.21; // Real para Libra Síria
-        break;
-    case 'AFN':
-        exchangeRate = 13.1539; // Real para Afegane Afegão
-        break;
-    case 'DZD':
-        exchangeRate = 25.8527; // Real para Dinar Argelino
-        break;
-    case 'MAD':
-        exchangeRate = 1.9162; // Real para Dirham Marroquino
-        break;
-    case 'TND':
-        exchangeRate = 0.60237; // Real para Dinar Tunisiano
-        break;
+        }
+        
+        if(exchangeRates['USD']) {
+            selectCurrency.value = 'USD';
+        }
 
-				default:
-					alert('Moeda não suportada.');
-					return;
+    } catch (error) {
+        console.error("Erro ao carregar moedas:", error);
+        selectCurrency.innerHTML = '<option value="">Erro de conexão. Tente novamente.</option>';
+    }
+}
 
-			}
+fetchCurrencies();
 
-			const result = amount * exchangeRate;
+btnConvert.addEventListener('click', function() {
+    const amount = parseFloat(document.getElementById('amount').value);
+    const currency = selectCurrency.value;
 
-			document.getElementById('result').value = result.toFixed(2);
-        });
+    if (isNaN(amount) || amount <= 0) {
+        alert('Por favor, insira um valor válido em reais.');
+        return;
+    }
+
+    if (!exchangeRates[currency]) {
+        alert('As taxas de câmbio ainda não foram carregadas.');
+        return;
+    }
+
+    const rate = exchangeRates[currency];
+    const result = amount * rate;
+
+    document.getElementById('result').value = result.toFixed(2);
+});
