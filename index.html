@@ -4,36 +4,62 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
-    <title>Conversor</title>
+    <title>Conversor de Moedas</title>
 </head>
 <body>
-
     <div class="container">
         <div class="card">
-            <div class="card-content">
+            <div class="card-header">
                 <h2>Conversor de Moedas</h2>
-                
-                <div class="input-group">
-                    <label for="amount">Valor em Reais (R$):</label>
-                    <input type="number" id="amount" placeholder="Digite o valor em reais">
+                <div class="status-wrap">
+                    <span class="status-dot loading" id="dot"></span>
+                    <span class="status-txt" id="status-txt">carregando...</span>
                 </div>
-                
-                <div class="input-group">
-                    <label for="currency">Moeda de destino:</label>
+            </div>
+
+            <div class="input-group">
+                <label id="from-label">De</label>
+                <div class="input-field">
+                    <span class="flag" id="from-flag">🇧🇷</span>
+                    <span class="code" id="from-code">BRL</span>
+                    <input type="number" id="amount" placeholder="0,00" min="0" step="any">
+                </div>
+                <div class="quick-chips">
+                    <button class="chip" data-val="100">100</button>
+                    <button class="chip" data-val="500">500</button>
+                    <button class="chip" data-val="1000">1.000</button>
+                    <button class="chip" data-val="5000">5.000</button>
+                </div>
+            </div>
+
+            <button class="swap-btn" id="swap-btn" aria-label="Inverter moedas">
+                ⇅ inverter
+            </button>
+
+            <div class="input-group">
+                <label>Para</label>
+                <div class="select-wrap">
                     <select id="currency">
-                        <option value="">Carregando moedas atualizadas...</option>
+                        <option value="">Carregando moedas...</option>
                     </select>
                 </div>
-                
-                <div class="input-group">
-                    <label for="result">Valor convertido:</label>
-                    <input type="text" id="result" readonly placeholder="O resultado aparecerá aqui">
-                </div>
-
-                <button id="convert">Converter</button>
             </div>
+
+            <hr class="divider">
+
+            <div class="input-group">
+                <label>Resultado</label>
+                <div class="input-field result-field">
+                    <span class="flag" id="to-flag">🌐</span>
+                    <span class="code" id="to-code">—</span>
+                    <input type="text" id="result" readonly placeholder="—">
+                </div>
+            </div>
+
+            <button id="convert" disabled>Converter</button>
+            <p class="rate-line" id="rate-line"></p>
         </div>
     </div>
-<script src="script.js"></script>
+    <script src="script.js"></script>
 </body>
 </html>
